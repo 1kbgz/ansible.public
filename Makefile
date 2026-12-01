@@ -8,7 +8,10 @@ check-deps:  ## check that we haven't emptied dependencies for testing
 	bash -c 'grep -rn "dependencies: \[\]" ./roles/ | grep -v "remove"'
 	bash -c '[[ "$$(grep -rn "dependencies: \[\]" ./roles/ | grep -v "remove" | wc -l | xargs | tee >(cat 1>&2))" == "1" ]]'
 
-lint: check-deps ansible-lint  ## run linters
+test:  ## check disk monitor threshold and notification behavior
+	python3 -m unittest discover -s roles/macos_disk_monitor/tests -p 'test_*.py'
+
+lint: check-deps ansible-lint test  ## run linters and monitor checks
 
 # Thanks to Francoise at marmelab.com for this
 .DEFAULT_GOAL := help
@@ -18,4 +21,4 @@ help:
 print-%:
 	@echo '$*=$($*)'
 
-.PHONY: help setup ansible-lint check-deps lint help
+.PHONY: help setup ansible-lint check-deps lint test

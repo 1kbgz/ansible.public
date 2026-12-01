@@ -33,6 +33,19 @@ The `launchd_jobs` role installs and loads scheduled per-user jobs on macOS.
 Callers provide labels, argument arrays, calendar intervals, and log paths;
 host-specific scripts and paths remain in the consuming inventory.
 
+## macOS disk monitoring
+
+The `macos_disk_monitor` role installs a daily user LaunchAgent that posts a
+macOS notification when used space reaches `macos_disk_monitor_threshold_percent`
+(33 by default). It checks `/System/Volumes/Data` so APFS Data usage is measured
+rather than the small sealed system volume. `macos_disk_monitor_volume`,
+`macos_disk_monitor_hour`, and `macos_disk_monitor_minute` select the volume and
+daily schedule, which defaults to 09:00. It uses Python's standard library and
+AppleScript, with no credentials or network access.
+
+Run the installed script with `--config CONFIG --check` to inspect usage
+without posting a notification. Test threshold behavior with `make test`.
+
 ## code-server
 
 The `code_server` role installs code-server with Homebrew on macOS or a pinned,

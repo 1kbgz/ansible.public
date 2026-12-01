@@ -1,0 +1,45 @@
+---
+- name: Validate macOS disk monitor settings
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Darwin'
+      - macos_disk_monitor_threshold_percent | float > 0
+      - macos_disk_monitor_threshold_percent | float <= 100
+
+- name: Create disk monitor directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0700'
+  loop:
+    - "{{ macos_disk_monitor_directory }}"
+    - "{{ macos_disk_monitor_log_directory }}"
+
+- name: Install disk monitor
+  ansible.builtin.copy:
+    src: disk-monitor.py
+    dest: "{{ macos_disk_monitor_directory }}/disk-monitor.py"
+    mode: '0755'
+
+- name: Configure disk monitor
+  ansible.builtin.template:
+    src: config.json.j2
+    dest: "{{ macos_disk_monitor_directory }}/config.json"
+    mode: '0600'
+
+- name: Configure daily disk check
+  ansible.builtin.include_role:
+    name: ansible.public.launchd_jobs
+  vars:
+    launchd_jobs:
+      - label: "{{ macos_disk_monitor_label }}"
+        program_arguments:
+          - "{{ macos_disk_monitor_python }}"
+          - "{{ macos_disk_monitor_directory }}/disk-monitor.py"
+          - --config
+          - "{{ macos_disk_monitor_directory }}/config.json"
+        start_calendar_interval:
+          Hour: "{{ macos_disk_monitor_hour }}"
+          Minute: "{{ macos_disk_monitor_minute }}"
+        standard_out_path: "{{ macos_disk_monitor_log_directory }}/disk-monitor.log"
+        standard_error_path: "{{ macos_disk_monitor_log_directory }}/disk-monitor.error.log"

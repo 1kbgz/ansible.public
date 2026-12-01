@@ -1,0 +1,9 @@
+---
+macos_disk_monitor_directory: "{{ ansible_facts['env']['HOME'] }}/Library/Application Support/disk-monitor"
+macos_disk_monitor_log_directory: "{{ ansible_facts['env']['HOME'] }}/Library/Logs/disk-monitor"
+macos_disk_monitor_python: /usr/bin/python3
+macos_disk_monitor_volume: /System/Volumes/Data
+macos_disk_monitor_threshold_percent: 33
+macos_disk_monitor_label: com.1kbgz.disk-monitor
+macos_disk_monitor_hour: 9
+macos_disk_monitor_minute: 0
